@@ -1,0 +1,117 @@
+
+<!doctype html>
+<html lang="pt-br">
+<!-- Cabeçalho da página com metadados e links para estilos e scripts -->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PB.BET — Início</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="acessibilidade.js" defer></script>
+  <script src="acessibilidade_voz.js" defer></script>
+
+</head>
+<!-- Corpo da página -->
+<body>
+  <!-- Cabeçalho dinâmico renderizado pelo JavaScript -->
+  <header class="container"></header>
+
+  <!-- Conteúdo principal da página -->
+  <main class="container">
+    <!-- Seção hero com título e descrição principal -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-left">
+        <h1 id="hero-title">PB.BET — Tudo sobre o futebol paraibano</h1>
+        <p class="small">Notícias, tabelas, escalações e os perfis completos de todos os clubes do Campeonato Paraibano — atualizados e com visual profissional.</p>
+
+        <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn" href="times.html">Ver Times</a>
+          <a class="btn ghost" href="tabela.html">Ver Tabela</a>
+          <a class="btn ghost" href="resultados.html">Resultados</a>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:12px;align-items:center">
+          <div class="card" style="padding:10px 14px">
+            <div class="small">Clubes</div>
+            <div style="font-weight:700;font-size:1.2rem" id="stat-teams">—</div>
+          </div>
+          <div class="card" style="padding:10px 14px">
+            <div class="small">Cidades</div>
+            <div style="font-weight:700;font-size:1.2rem" id="stat-cities">—</div>
+          </div>
+          <div class="card" style="padding:10px 14px">
+            <div class="small">Escalação</div>
+            <div style="font-weight:700;font-size:1.2rem" id="stat-lineups">Automática</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right" style="min-width:260px;max-width:420px">
+        <div class="card" style="padding:18px">
+          <h3 style="margin:0 0 8px;color:var(--accent)">Destaques</h3>
+          <div id="featured-teams" style="display:grid;gap:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção de últimas atualizações e recursos -->
+    <section style="margin-top:22px">
+      <h2 style="margin:0 0 8px;color:#fff">Últimas atualizações</h2>
+      <div class="grid" id="latest-cards">
+        <div class="card">
+          <h3 style="margin:0;color:var(--accent)">Cobertura completa</h3>
+          <p class="small" style="margin-top:8px">Acompanhe notícias, resultados e estatísticas em tempo quase real.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin:0;color:var(--accent)">Perfil dos clubes</h3>
+          <p class="small" style="margin-top:8px">História, estádio, jogadores em destaque e escalações completas.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin:0;color:var(--accent)">Interatividade</h3>
+          <p class="small" style="margin-top:8px">Marque seu time favorito e veja escalação automaticamente na página Escalação.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé da página -->
+  <footer class="container site-footer">
+    <div>© PB.BET — Seu portal do futebol paraibano</div>
+    <div class="small">Desenvolvido por sua equipe</div>
+  </footer>
+
+  <!-- Script para renderizar estatísticas e destaques dinamicamente -->
+  <script>
+    // Função para renderizar estatísticas e destaques usando dados de TEAMS do scripts.js
+    document.addEventListener('DOMContentLoaded', ()=>{
+      try{
+        // Obtém a lista de times ou array vazio se não definido
+        const teams = (typeof TEAMS !== 'undefined') ? TEAMS : [];
+        // Atualiza o contador de times
+        document.getElementById('stat-teams').textContent = teams.length || 0;
+        // Calcula e atualiza o número de cidades únicas
+        const cities = Array.from(new Set(teams.map(t=>t.cidade))).length || 0;
+        document.getElementById('stat-cities').textContent = cities;
+
+        // Renderiza os times em destaque (primeiros 4)
+        const featuredRoot = document.getElementById('featured-teams');
+        if(featuredRoot){
+          const featured = teams.slice(0,4);
+          featuredRoot.innerHTML = featured.map(t=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <div style="flex:1">
+                <div style="font-weight:700">${t.nome}</div>
+                <div class="small">${t.cidade}</div>
+              </div>
+              <img src="${t.escudo}" alt="${t.nome} escudo" style="width:50px;height:50px;" onerror="this.src='https://via.placeholder.com/50x50?text=No+Image';" />
+            </div>
+          `).join('');
+        }
+      }catch(e){
+        // Log de erro se houver problema na renderização
+        console.warn('Erro ao renderizar destaque inicial', e);
+      }
+    });
+  </script>
+</body>
+</html>

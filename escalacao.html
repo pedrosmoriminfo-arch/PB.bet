@@ -1,0 +1,151 @@
+
+<!doctype html>
+<html lang="pt-br">
+<!-- Cabeçalho da página com metadados e links para estilos e scripts -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PB.BET — Escalação</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+  <script src="acessibilidade_voz.js" defer></script>
+</head>
+<!-- Corpo da página -->
+<body>
+  <!-- Cabeçalho dinâmico renderizado pelo JavaScript -->
+  <header class="container"></header>
+
+  <!-- Conteúdo principal da página de escalação -->
+  <main class="container">
+    <h1 style="color:var(--yellow)">Escalação</h1>
+    <div id="lineup-root" style="margin-top:12px"></div>
+  </main>
+
+  <!-- Rodapé da página -->
+  <footer class="container"><div class="small">© PB.BET</div></footer>
+
+  <!-- Script para renderizar a escalação do time favorito -->
+  <script>
+    // Função auto-executável para encapsular o código
+    (function(){
+      // ID do elemento raiz onde a escalação será renderizada
+      const rootId = 'lineup-root';
+      // Variável para armazenar o último favorito conhecido
+      let lastFav = null;
+
+      // Função para obter o time favorito do localStorage ou função getFavorite
+      function getFavLocal(){
+        if(typeof getFavorite === 'function') return getFavorite();
+        return localStorage.getItem('pb_timeFavorito');
+      }
+
+      // Função para encontrar um time pelo nome na lista TEAMS
+      function findTeamByName(name){
+        if(typeof TEAMS === 'undefined') return null;
+        return TEAMS.find(t => t.nome === name) || null;
+      }
+
+      // Função para renderizar quando não há time favorito selecionado
+      function renderNoFavorite(){
+        const root = document.getElementById(rootId);
+        root.innerHTML = `
+          <div class="card">
+            <h3>Nenhum time favorito selecionado</h3>
+            <div class="small">Escolha seu time em <a href="times.htm">Times</a> ou selecione abaixo para ver escalação temporária.</div>
+            <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+              <select id="temp-team-select">${(typeof TEAMS!=='undefined' ? TEAMS.map(t=>`<option value="${t.nome}">${t.nome} — ${t.cidade}</option>`).join('') : '')}</select>
+              <button id="temp-view">Ver escalação</button>
+            </div>
+          </div>
+        `;
+        // Adiciona listener para o botão de visualização temporária
+        const btn = document.getElementById('temp-view');
+        if(btn) btn.addEventListener('click', ()=>{
+          const sel = document.getElementById('temp-team-select');
+          const name = sel.value;
+          const team = findTeamByName(name);
+          if(team) renderTeamPanel(team, false);
+        });
+      }
+
+      // Função para renderizar o painel do time selecionado
+      function renderTeamPanel(team, isFavorite=true){
+        const root = document.getElementById(rootId);
+        root.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h2 style="color:var(--yellow)"><img src="${team.escudo}" alt="${team.nome} escudo" style="width:50px;height:50px;" onerror="this.src='https://via.placeholder.com/50x50?text=No+Image';" /> ${team.nome}</h2>
+              <div class="small">${team.cidade} • Estádio: ${team.estadio || '—'} • Fundado: ${team.fundacao || '—'}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              ${isFavorite ? '<div class="small" style="background:var(--yellow);color:#000;padding:6px;border-radius:6px">Seu favorito</div>' : ''}
+              <button id="goto-times" class="outline">Ir para Times</button>
+              <button id="clear-fav" style="background:transparent;border:1px solid var(--yellow);color:var(--light)">Remover favorito</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>História</h3>
+            <p class="small">${team.historia || '—'}</p>
+
+            <h3 style="margin-top:10px">Escalação</h3>
+            <ul id="lineup-list" class="small">${(team.escalacao||[]).map(p=>`<li>${p}</li>`).join('')}</ul>
+
+            <h3 style="margin-top:10px">Destaques</h3>
+            <div class="small">${(team.jogadoresDestaque||[]).join(', ') || '—'}</div>
+          </div>
+        `;
+
+        // Adiciona listener para o botão de ir para Times
+        document.getElementById('goto-times').addEventListener('click', ()=> location.href = 'times.html');
+        // Adiciona listener para o botão de remover favorito
+        const clearBtn = document.getElementById('clear-fav');
+        clearBtn.addEventListener('click', ()=>{
+          if(typeof setFavorite === 'function') setFavorite('');
+          else localStorage.removeItem('pb_timeFavorito');
+          renderLineup(); // atualização imediata
+        });
+      }
+
+      // Função principal para renderizar a escalação
+      function renderLineup(){
+        const fav = getFavLocal();
+        lastFav = fav;
+        if(!fav){
+          renderNoFavorite();
+          return;
+        }
+        const team = findTeamByName(fav);
+        if(!team){
+          // favorito salvo mas não encontrado: mensagem e opção de ver lista
+          const root = document.getElementById(rootId);
+          root.innerHTML = `<div class="card"><h3>Time favorito não encontrado</h3><div class="small">Verifique em <a href="times.html">Times</a>.</div></div>`;
+          return;
+        }
+        renderTeamPanel(team, true);
+      }
+
+      // Função para iniciar o watcher de mudanças no favorito
+      function startWatcher(){
+        // Polling leve para detectar mudanças
+        setInterval(()=>{
+          const fav = getFavLocal();
+          if(fav !== lastFav){
+            renderLineup();
+          }
+        }, 600);
+        // Também reage a eventos de storage (outras abas)
+        window.addEventListener('storage', (e)=>{
+          if(e.key === 'pb_timeFavorito') renderLineup();
+        });
+      }
+
+      // Executa quando o DOM estiver carregado
+      document.addEventListener('DOMContentLoaded', ()=>{
+        renderLineup();
+        startWatcher();
+      });
+    })();
+  </script>
+</body>
+</html>

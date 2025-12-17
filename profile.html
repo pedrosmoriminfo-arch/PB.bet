@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PB.BET — Perfil</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+  <script src="acessibilidade_voz.js" defer></script>
+</head>
+<body>
+  <header class="container"></header>
+
+  <main class="container" style="max-width:960px;margin:28px auto">
+    <div id="profile-root"></div>
+  </main>
+
+  <footer class="container site-footer">
+    <div class="small">© PB.BET</div>
+    <div class="small">Demo local</div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', ()=>{
+
+      const root = document.getElementById('profile-root');
+
+      function renderNotLogged(){
+        root.innerHTML = `
+          <div class="card">
+            <h2 style="color:var(--accent)">Perfil</h2>
+            <div class="small">Você não está logado.</div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <a class="btn" href="login.html">Entrar</a>
+              <a class="btn ghost" href="cadastro.html">Cadastrar</a>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProfile(user){
+        const fav = (typeof getFavorite === 'function') ? getFavorite() : null;
+        const selected = (typeof getSelectedTeam === 'function') ? getSelectedTeam() : null;
+
+        root.innerHTML = `
+          <div style="display:flex;gap:20px;flex-wrap:wrap">
+            <div style="flex:1;min-width:280px">
+              <div class="card">
+                <h2 style="color:var(--accent)">${user.username}</h2>
+                <div class="small">Email: ${user.email || '—'}</div>
+                <div style="margin-top:12px">
+                  <button id="btn-logout" class="btn" style="background:#dc2626; color:#fff;">Sair</button>
+                  <button id="btn-edit" class="btn" style="margin-left:8px">Editar perfil</button>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:12px">
+                <h3 style="margin-top:0">Preferências</h3>
+                <div class="small" style="margin-bottom:8px">Time favorito: <strong id="fav-name">${fav || '—'}</strong></div>
+                <div class="small">Time selecionado: <strong id="sel-name">${selected ? selected.nome : '—'}</strong></div>
+                <div style="margin-top:10px;display:flex;gap:8px">
+                  <a id="goto-times" class="btn ghost" href="times.html">Escolher favorito</a>
+                  <a id="goto-escalacao" class="btn" href="escalacao.html">Ver escalação</a>
+                </div>
+              </div>
+            </div>
+
+            <div style="flex:1;min-width:320px">
+              <div class="card" id="edit-panel">
+                <h3 style="margin-top:0">Informações</h3>
+                <div class="small">Histórico e detalhes pessoais (demo)</div>
+                <div style="margin-top:12px;display:grid;gap:8px">
+                  <input id="pf-username" placeholder="Nome de usuário" value="${user.username || ''}">
+                  <input id="pf-email" placeholder="Email" value="${user.email || ''}" type="email">
+                  <div style="display:flex;gap:8px">
+                    <button id="pf-save" class="btn">Salvar</button>
+                    <button id="pf-cancel" class="btn ghost">Cancelar</button>
+                  </div>
+                  <div id="pf-msg" class="small"></div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:12px">
+                <h3 style="margin-top:0">Escalação do time favorito</h3>
+                <div id="fav-lineup" class="small">${fav ? 'Carregando...' : 'Nenhum favorito selecionado'}</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-logout').addEventListener('click', ()=> {
+          removeUser();
+          updateHeaderUser();
+          updateHeaderFavorite();
+          renderNotLogged();
+        });
+
+        document.getElementById('btn-edit').addEventListener('click', ()=> {
+          document.getElementById('pf-username').focus();
+        });
+
+        document.getElementById('pf-cancel').addEventListener('click', ()=> {
+          document.getElementById('pf-username').value = user.username || '';
+          document.getElementById('pf-email').value = user.email || '';
+          document.getElementById('pf-msg').textContent = '';
+        });
+
+        document.getElementById('pf-save').addEventListener('click', ()=>{
+          const username = document.getElementById('pf-username').value.trim();
+          const email = document.getElementById('pf-email').value.trim();
+          const msg = document.getElementById('pf-msg');
+          if(!username || !email){ msg.textContent = 'Preencha nome e email'; msg.style.color = '#f87171'; return; }
+          const newUser = Object.assign({}, user, { username, email });
+          setUser(newUser);
+          updateHeaderUser();
+          updateHeaderFavorite();
+          msg.textContent = 'Perfil salvo.';
+          msg.style.color = '#a7f3d0';
+        });
+
+        // renderiza escalação do favorito
+        const favName = fav;
+        const favRoot = document.getElementById('fav-lineup');
+        if(favName){
+          const team = (typeof TEAMS !== 'undefined') ? TEAMS.find(t=>t.nome===favName) : null;
+          if(team){
+            favRoot.innerHTML = `
+              <div style="font-weight:700;color:var(--accent);margin-bottom:8px">${team.nome} — ${team.cidade}</div>
+              <div class="small">Estádio: ${team.estadio || '—'} • Fundado: ${team.fundacao || '—'}</div>
+              <h4 style="margin:10px 0 6px">Escalação</h4>
+              <ul class="small">${(team.escalacao||[]).map(p=>`<li>${p}</li>`).join('')}</ul>
+            `;
+          } else {
+            favRoot.textContent = 'Time favorito não encontrado.';
+          }
+        }
+
+      } // end renderProfile
+
+      // inicial
+      const user = (typeof getUser === 'function') ? getUser() : null;
+      if(!user) return renderNotLogged();
+      renderProfile(user);
+    });
+  </script>
+</body>
+</html>

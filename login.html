@@ -1,0 +1,87 @@
+
+<!doctype html>
+<html lang="pt-br">
+<!-- Cabeçalho da página com metadados e links para estilos e scripts -->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PB.BET — Entrar</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+  <script src="acessibilidade_voz.js" defer></script>
+</head>
+<!-- Corpo da página -->
+<body>
+  <!-- Cabeçalho dinâmico renderizado pelo JavaScript -->
+  <header class="container"></header>
+
+  <!-- Conteúdo principal da página de login -->
+  <main class="container" style="max-width:520px;margin:28px auto">
+    <div class="card">
+      <h2 style="color:var(--accent)">Entrar</h2>
+      <div class="small" id="login-msg" style="margin-bottom:10px"></div>
+
+      <form id="login-form" style="display:grid;gap:10px">
+        <input id="login-email" placeholder="Email" type="email" required>
+        <input id="login-pass" placeholder="Senha" type="password" required>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="btn">Entrar</button>
+          <a class="btn ghost" href="cadastro.html" style="display:inline-flex;align-items:center">Cadastrar</a>
+        </div>
+      </form>
+
+      <div style="margin-top:12px" class="small">
+        Se você já cadastrou, use o mesmo email e senha. (Demo local)
+      </div>
+    </div>
+  </main>
+
+  <!-- Rodapé da página -->
+  <footer class="container site-footer">
+    <div class="small">© PB.BET</div>
+    <div class="small">Demo local</div>
+  </footer>
+
+  <!-- Script para lidar com o formulário de login -->
+  <script>
+    // Função executada quando o DOM estiver carregado
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // Preenche automaticamente o email se houver um último registrado
+      const last = localStorage.getItem('pb_lastRegisteredEmail');
+      if(last) document.getElementById('login-email').value = last;
+
+      // Obtém referências aos elementos do formulário e mensagem
+      const form = document.getElementById('login-form');
+      const msg = document.getElementById('login-msg');
+
+      // Adiciona listener para o evento de submit do formulário
+      form.addEventListener('submit', (e)=>{
+        // Previne o comportamento padrão de submit
+        e.preventDefault();
+        // Obtém os valores dos campos
+        const email = document.getElementById('login-email').value.trim();
+        const pass = document.getElementById('login-pass').value;
+
+        // Validação: verifica se email e senha estão preenchidos
+        if(!email || !pass){ msg.textContent = 'Preencha email e senha'; msg.style.color = '#f87171'; return; }
+
+        // Obtém usuário salvo e verifica credenciais
+        const saved = getUser();
+        if(!saved || saved.email !== email || saved.password !== pass){
+          msg.textContent = 'Credenciais inválidas ou usuário não cadastrado'; msg.style.color = '#f87171'; return;
+        }
+
+        // Login bem-sucedido: salva estado do usuário
+        setUser(saved);
+        msg.textContent = 'Login feito. Redirecionando...';
+        msg.style.color = '#a7f3d0';
+        // Atualiza cabeçalho com informações do usuário e favorito
+        updateHeaderUser();
+        updateHeaderFavorite();
+        // Redireciona para a página de perfil após 700ms
+        setTimeout(()=> location.href = 'profile.html', 700);
+      });
+    });
+  </script>
+</body>
+</html>

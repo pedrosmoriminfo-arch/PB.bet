@@ -1,0 +1,57 @@
+
+<!doctype html>
+<html lang="pt-br">
+<!-- Cabeçalho da página com metadados e links para estilos e scripts -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PB.BET — Resultados</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+  <script src="acessibilidade_voz.js" defer></script>
+</head>
+<!-- Corpo da página -->
+<body>
+  <!-- Cabeçalho com marca e navegação -->
+  <header class="container">
+    <div class="brand" onclick="location.href='index.htm'"><div class="logo">PB</div><div style="color:var(--yellow);font-weight:700">BET</div></div>
+    <nav><a class="outline" href="index.html">Início</a><a class="outline" href="resultados.html">Resultados</a></nav>
+    <div id="header-favorite" class="small"></div>
+  </header>
+
+  <!-- Conteúdo principal da página de resultados -->
+  <main class="container">
+    <h1 style="color:var(--yellow)">Resultados Recentes</h1>
+    <div id="results-list" style="margin-top:12px"></div>
+  </main>
+
+  <!-- Rodapé da página -->
+  <footer class="container"><div class="small">© PB.BET</div></footer>
+
+  <!-- Script para renderizar os resultados recentes -->
+  <script>
+    // Função executada quando o DOM estiver carregado
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // Dados de resultados recentes (exemplo estático)
+      const resultados = [
+        {data:'20/09/2023',mandante:'Botafogo-PB',visitante:'Treze',placar:'2-1',destaques:['Lucas Santos - 2 gols']},
+        {data:'19/09/2023',mandante:'Campinense',visitante:'Sousa',placar:'0-0',destaques:['Partida equilibrada']}
+      ];
+      // Obtém o time favorito
+      const fav = getFavorite();
+      const root = document.getElementById('results-list');
+      // Renderiza cada resultado como um card
+      resultados.forEach(r=>{
+        const el = document.createElement('div');
+        el.className='card';
+        // Destaca o card se o time favorito estiver envolvido
+        el.style.background = (fav && (r.mandante===fav || r.visitante===fav)) ? 'rgba(245,158,11,0.06)' : '';
+        el.innerHTML = `<div style="display:flex;justify-content:space-between"><div class="small">${r.data}</div><div style="font-weight:700">${r.placar}</div></div>
+          <div style="margin-top:6">${r.mandante} x ${r.visitante}</div>
+          <div class="small" style="margin-top:6"><strong>Destaques:</strong> ${r.destaques.join(', ')}</div>`;
+        root.appendChild(el);
+      });
+    });
+  </script>
+</body>
+</html>

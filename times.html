@@ -1,0 +1,101 @@
+
+<!doctype html>
+<html lang="pt-br">
+<!-- Cabeçalho da página com metadados e links para estilos e scripts -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PB.BET — Times</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+  <script src="acessibilidade_voz.js" defer></script>
+  <style>
+    /* Gráfico simples de probabilidade (barras horizontais) */
+    #win-prob-chart { margin-top:16px; max-width:900px; }
+    .wp-row { display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,0.06)}
+    .wp-label { width:180px; font-weight:600; color:var(--muted); }
+    .wp-bar { flex:1; background:#eee; height:20px; border-radius:10px; overflow:hidden; }
+    .wp-fill { height:100%; background:linear-gradient(90deg,var(--accent),#fbbf24); width:0%; display:flex;align-items:center;justify-content:flex-end;padding-right:6px;color:#000;font-size:12px;box-sizing:border-box }
+    .wp-percent { width:56px; text-align:right; color:var(--muted); font-size:13px }
+  </style>
+</head>
+<!-- Corpo da página -->
+<body>
+  <!-- Cabeçalho dinâmico renderizado pelo JavaScript -->
+  <header class="container"></header>
+
+  <!-- Conteúdo principal da página de times -->
+  <main class="container">
+    <h1 style="color:var(--yellow)">Times do Campeonato</h1>
+
+    <!-- Controles dinâmicos para pesquisa, filtro e ordenação -->
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+      <input id="teams-search" placeholder="Pesquisar por time, cidade ou jogador" style="flex:1;min-width:200px;padding:8px">
+      <select id="teams-filter-city" style="padding:8px"></select>
+      <select id="teams-sort" style="padding:8px">
+        <option value="default">Ordenação: padrão</option>
+        <option value="nome">Ordenar por nome</option>
+        <option value="titulos">Ordenar por títulos</option>
+      </select>
+      <button onclick="renderTeamsInto('teams-list')">Atualizar</button>
+    </div>
+
+    <!-- Grade onde os times serão renderizados dinamicamente -->
+    <div class="grid" id="teams-list" style="margin-top:16px"></div>
+
+    <section id="win-prob-section">
+      <h2 style="color:var(--yellow);margin-top:20px">Probabilidade de vitória</h2>
+      <div id="win-prob-chart" aria-live="polite"></div>
+      <div class="small" style="margin-top:6px;color:var(--muted)">Gráfico simples demonstrativo — valores de exemplo.</div>
+    </section>
+  </main>
+
+  <!-- Rodapé da página -->
+  <footer class="container"><div class="small">© PB.BET</div></footer>
+</body>
+  <script>
+    // Renderiza um gráfico simples de barras horizontais com probabilidades
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const chart = document.getElementById('win-prob-chart');
+      if(!chart) return;
+
+      // Dados de exemplo (pode ser substituído por dados reais)
+      const sample = [
+        { name: 'Sousa-PB', prob: 28.5 },
+        { name: 'Botafogo', prob: 22.0 },
+        { name: 'Treze', prob: 18.0 },
+        { name: 'Esporte de Patos', prob: 17.5 },
+        { name: 'Atlético de Cajazeiras', prob: 14.0 },
+        { name: 'Campinense', prob: 13.0 }
+      ];
+
+      // Normaliza para somar 100% (apenas por segurança)
+      const total = sample.reduce((s,t)=>s+(t.prob||0),0) || 1;
+      const normalized = sample.map(t=>({ name: t.name, prob: (t.prob/total)*100 }));
+
+      // Construção DOM simples
+      chart.innerHTML = '';
+      normalized.forEach(item=>{
+        const row = document.createElement('div'); row.className = 'wp-row';
+
+        const label = document.createElement('div'); label.className = 'wp-label'; label.textContent = item.name;
+        const barWrap = document.createElement('div'); barWrap.className = 'wp-bar';
+        const fill = document.createElement('div'); fill.className = 'wp-fill';
+        const pct = document.createElement('div'); pct.className = 'wp-percent'; pct.textContent = item.prob.toFixed(1) + '%';
+
+        // animação simples: ajusta largura após inserir no DOM
+        fill.style.width = '0%';
+        fill.textContent = item.prob.toFixed(1) + '%';
+        barWrap.appendChild(fill);
+
+        row.appendChild(label);
+        row.appendChild(barWrap);
+        row.appendChild(pct);
+        chart.appendChild(row);
+
+        // trigger transition (CSS não tem transition, então usar setTimeout)
+        setTimeout(()=>{ fill.style.width = Math.max(0, Math.min(100, item.prob)).toFixed(1) + '%'; }, 50);
+      });
+    });
+  </script>
+</html>

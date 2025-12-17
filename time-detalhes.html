@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PB.BET — Detalhes do Time</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+  <script src="acessibilidade_voz.js" defer></script>
+</head>
+<body>
+  <header class="container"></header>
+
+  <main class="container center" id="team-root" style="padding-top:24px"></main>
+
+  <footer class="container"><div class="small">© PB.BET</div></footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const team = findTeamByIdParam(); // lê ?id=...
+      const root = document.getElementById('team-root');
+      if(!team){
+        root.innerHTML = '<div class="card">Time não encontrado. <a href="times.html">Voltar</a></div>';
+        return;
+      }
+      root.innerHTML = `
+        <button onclick="location.href='times.html'">← Voltar aos Times</button>
+        <div class="card" style="margin-top:12px">
+          <div style="text-align:center">
+            <img src="${team.escudo}" alt="${team.nome} escudo" style="width:100px;height:100px;object-fit:contain;" onerror="this.src='https://via.placeholder.com/100x100?text=No+Image';" />
+            <h2 style="color:var(--yellow)">${team.nome}</h2>
+            <div class="small">${team.cidade} — Estádio: ${team.estadio || '—'}</div>
+          </div>
+          <section style="margin-top:12px">
+            <h3>História</h3>
+            <p class="small">${team.historia}</p>
+            <h3>Escalação</h3>
+            <ul>${(team.escalacao||[]).map(p=>`<li class="small">${p}</li>`).join('')}</ul>
+            <div style="margin-top:10px">
+              <button onclick="setFavorite('${team.nome}')">Escolher como favorito</button>
+            </div>
+          </section>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

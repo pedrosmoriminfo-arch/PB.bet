@@ -1,0 +1,113 @@
+
+<!doctype html>
+<html lang="pt-br">
+<!-- Cabeçalho da página com metadados e links para estilos e scripts -->
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PB.BET — Cadastrar</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+  <script src="acessibilidade_voz.js" defer></script>
+
+</head>
+<!-- Corpo da página -->
+<body>
+  <!-- Cabeçalho dinâmico renderizado pelo JavaScript -->
+  <header class="container"></header>
+
+  <!-- Botão para ativar/desativar a acessibilidade por voz -->
+  <button id="ativar-voz" class="btn" style="position:fixed;top:12px;right:12px;z-index:1000" aria-label="Ativar acessibilidade por voz">
+    Ativar acessibilidade por voz
+  </button>
+
+  <!-- Conteúdo principal da página de cadastro -->
+  <main class="container" style="max-width:560px;margin:28px auto">
+    <div class="card">
+      <h2 style="color:var(--accent)">Criar conta</h2>
+      <div class="small" id="cad-msg" style="margin-bottom:10px"></div>
+
+      <form id="cad-form" style="display:grid;gap:10px">
+        <input id="cad-username" placeholder="Nome de usuário" required>
+         <input id="cad-age" placeholder="Idade (opcional)" type="number" min="0">
+        <input id="cad-email" placeholder="Email" type="email" required>
+        <input id="cad-pass" placeholder="Senha" type="password" required>
+        <input id="cad-pass2" placeholder="Confirme a senha" type="password" required>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="btn">Cadastrar</button>
+          <a class="btn ghost" href="login.html" style="display:inline-flex;align-items:center">Ir para login</a>
+        </div>
+      </form>
+
+      <div id="cad-demo" class="small" style="margin-top:8px;color:var(--muted)"></div>
+
+      <div class="small" style="margin-top:12px;color:var(--muted)">
+        Ao cadastrar, os dados ficam armazenados localmente neste navegador (apenas demo).
+      </div>
+    </div>
+  </main>
+
+  <!-- Rodapé da página -->
+  <footer class="container site-footer">
+    <div class="small">© PB.BET</div>
+    <div class="small">Demo local</div>
+  </footer>
+
+  <!-- Script para lidar com o formulário de cadastro -->
+  <script>
+    // Função executada quando o DOM estiver carregado
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // Obtém referências aos elementos do formulário e mensagem
+      const form = document.getElementById('cad-form');
+      const msg = document.getElementById('cad-msg');
+
+      // Adiciona listener para o evento de submit do formulário
+      form.addEventListener('submit', (e)=>{
+        // Previne o comportamento padrão de submit
+        e.preventDefault();
+        // Obtém os valores dos campos
+        const username = document.getElementById('cad-username').value.trim();
+        const email = document.getElementById('cad-email').value.trim();
+        const pass = document.getElementById('cad-pass').value;
+        const pass2 = document.getElementById('cad-pass2').value;
+
+        // Validação: verifica se todos os campos estão preenchidos
+        if(!username || !email || !pass){ msg.textContent = 'Preencha todos os campos'; msg.style.color = '#f87171'; return; }
+        // Validação: verifica se as senhas coincidem
+        if(pass !== pass2){ msg.textContent = 'Senhas não coincidem'; msg.style.color = '#f87171'; return; }
+
+        // Salva usuário localmente (demo)
+        setUser({ username, email, password: pass });
+
+        // Salva email para preencher automaticamente na página de login
+        localStorage.setItem('pb_lastRegisteredEmail', email);
+
+        // Conversões de exemplo: parseInt e parseFloat
+        const ageEl = document.getElementById('cad-age');
+        const ageVal = ageEl ? ageEl.value.trim() : '';
+        const demo = document.getElementById('cad-demo');
+        let demoHtml = '';
+        if(ageVal){
+          const age = parseInt(ageVal, 10);
+          if(!Number.isNaN(age)){
+            const birthYear = new Date().getFullYear() - age;
+            demoHtml += `Ano de nascimento aproximado: ${birthYear}. `;
+          } else {
+            demoHtml += 'Idade inválida. ';
+          }
+        }
+    
+
+        // Exibe mensagem de sucesso
+        msg.textContent = 'Conta criada. Redirecionando para login...';
+        msg.style.color = '#a7f3d0';
+        // Atualiza o cabeçalho com informações do usuário
+        updateHeaderUser();
+
+        // Redireciona para a página de login após 700ms
+        setTimeout(()=> location.href = 'login.html', 700);
+      });
+    });
+  </script>
+</body>
+</html>

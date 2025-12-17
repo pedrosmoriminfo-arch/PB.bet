@@ -1,0 +1,324 @@
+
+/* Variáveis CSS para cores, tamanhos e efeitos */
+:root {
+  /* Cores de fundo */
+  --bg-1: #0b1020;
+  --bg-2: #0f1724;
+  --card: #0f1728;
+  --muted: #9aa4b2;
+
+  /* Paleta de cores da marca solicitada */
+  --brand-1: #EDC34E;
+  --brand-2: #FFD763;
+  --brand-3: #D4AA41;
+
+  /* Manter compatibilidade com o código existente */
+  --accent: var(--brand-1);
+  --accent-2: var(--brand-2);
+
+  /* Efeitos de vidro e transparência */
+  --glass: rgba(255, 255, 255, 0.03);
+  --radius: 12px;
+  --maxw: 1200px;
+  --shadow: 0 6px 18px rgba(2, 6, 23, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.04);
+}
+
+/* Reset global para garantir consistência */
+* {
+  box-sizing: border-box;
+}
+
+/* Estilos base para HTML e body */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  color: #e6eef8;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Estilos para links */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Container principal para centralizar conteúdo */
+.container {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 22px;
+}
+
+/* Estilos do cabeçalho do site */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.02), transparent);
+  border: 1px solid var(--glass-border);
+  padding: 14px 20px;
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow);
+}
+/* Estilos da marca e logo */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+/* Container da logo */
+.brand .logo {
+  width: 180px;
+  height: 180px;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  position: relative;
+  flex-shrink: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* Imagem da logo */
+.brand .logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border: 0;
+  background: transparent;
+  image-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  position: relative;
+  z-index: 2;
+}
+/* Texto de fallback da logo, escondido por padrão */
+.brand .logo .logo-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #081126;
+  font-size: 22px;
+  z-index: 1;
+}
+/* Mostra fallback apenas quando a imagem falhar */
+.brand .logo.no-image .logo-fallback {
+  display: flex;
+  z-index: 2;
+}
+.brand .logo.no-image img {
+  display: none;
+}
+.brand .title {
+  display: none;
+}
+
+/* Navegação principal */
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Links de navegação */
+.nav-link {
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: .92rem;
+  transition: all .18s ease;
+  border: 1px solid transparent;
+}
+.nav-link:hover {
+  color: #fff;
+  background: var(--glass);
+  border-color: var(--glass-border);
+}
+.nav-link.is-active {
+  color: #071225;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border: none;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.14);
+}
+
+/* Controles do cabeçalho, incluindo busca */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Campo de busca */
+.search {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  min-width: 220px;
+}
+/* Área do usuário */
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Estilos para botões */
+.btn {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: #071225;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.12);
+}
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--muted);
+}
+.btn.selected {
+  background: linear-gradient(90deg, #4caf50, #66bb6a);
+  color: #fff;
+}
+/* Classe para texto pequeno */
+.small {
+  font-size: .86rem;
+  color: var(--muted);
+}
+
+/* Seção hero principal */
+.hero {
+  margin-top: 20px;
+  padding: 28px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  box-shadow: var(--shadow);
+}
+/* Título da seção hero */
+.hero-left h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #fff;
+}
+/* Parágrafo da seção hero */
+.hero-left p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+/* Layout em grade para cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+/* Estilos para cards */
+.card {
+  background: linear-gradient(180deg, var(--card), rgba(255, 255, 255, 0.01));
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 26px rgba(2, 6, 23, 0.5);
+}
+/* Cards de times com efeitos de hover */
+.team-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+.team-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(2, 6, 23, 0.6);
+}
+.team-card img {
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+/* Estilos para tabelas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+  color: #e6eef8;
+}
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  text-align: left;
+}
+thead th {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding-bottom: 14px;
+}
+tr.highlight td {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.07), transparent);
+  color: #ffd98a;
+}
+
+/* Rodapé do site */
+.site-footer {
+  margin-top: 28px;
+  padding: 18px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+}
+
+/* Equaliza tamanho dos botões de autenticação no cabeçalho */
+header.container .header-controls #auth-links a.btn,
+header.container .header-controls #auth-links a.btn.ghost,
+header.container .header-controls #auth-links button.btn {
+  padding: 8px 14px;
+  min-width: 120px; /* largura mínima idêntica */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* Ajustes responsivos para telas menores */
+@media (max-width: 800px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .main-nav {
+    display: none;
+  }
+  .search {
+    min-width: 140px;
+  }
+}
